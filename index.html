@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Monthly Payment System</title>
+<h1>Jamia Masjid Abu Bakr Siddique, Madina Colony, RYK.</h1>
+<h2>جامع مسجد ابوبکر صدیق، مدینہ کالونی، رحیم یار خان</h2>
+<style>
+body,h1,h2{
+color: rgb(255, 192, 192);
+font-family:Arial;
+text-align:center;
+background-image: url(Gemini_Generated_Image_lkgbuolkgbuolkgb.png);
+}
+
+form{
+background:aqua;
+padding:20px;
+width:300px;
+margin:30px auto;
+box-shadow:0 0 10px gray;
+}
+
+input,select{
+width:90%;
+padding:6px;
+margin:8px;
+}
+
+button{
+padding:6px 12px;
+margin:5px;
+cursor:pointer;
+border:none;
+border-radius:4px;
+background:black;
+color:aqua;
+}
+
+button:hover{
+background:rgb(56, 5, 240);
+}
+
+table{
+margin:auto;
+margin-top:20px;
+border-collapse:collapse;
+background:blue;
+}
+
+td,th{
+border:2px solid black;
+padding:8px 15px;
+}
+
+th{
+background:aqua;
+color:black;
+}
+
+#search{
+width:250px;
+padding:6px;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- <h2>Monthly Payment System</h2> -->
+
+<form onsubmit="savePayment(event)">
+
+<input type="hidden" id="editIndex">
+
+<input type="text" id="name" placeholder="Name" required><br>
+<br>
+
+<select id="month">
+<option value="--None--">--None--</option>
+<option value="January">January</option>
+<option value="February">February</option>
+<option value="March">March</option>
+<option value="April">April</option>
+<option value="May">May</option>
+<option value="June">June</option>
+<option value="July">July</option>
+<option value="August">August</option>
+<option value="September">September</option>
+<option value="October">October</option>
+<option value="November">November</option>
+<option value="December">December</option>
+</select><br>
+<br>
+<input type="date"><br>
+<br>
+<input type="number" id="amount" placeholder="Amount Rs:" required><br>
+
+<button type="submit">Save</button>
+</form>
+
+<input type="text" id="search" placeholder="Search name" onkeyup="searchPayment()">
+
+<h3>Total Amount: <span id="total">0</span></h3>
+
+<!-- Download & Delete All Buttons -->
+<button onclick="downloadExcel()">Download Excel</button>
+<button onclick="deleteAll()">Delete All</button>
+
+<table>
+<tr>
+<th>Name</th>
+<th>Month</th>
+<th>Amount</th>
+<th>Action</th>
+</tr>
+<tbody id="tableData"></tbody>
+</table>
+
+<script>
+// Use localStorage to keep data persistent
+let payments = JSON.parse(localStorage.getItem("payments")) || [];
+
+function savePayment(e){
+    e.preventDefault();
+
+    let name = document.getElementById("name").value;
+    let month = document.getElementById("month").value;
+    let amount = Number(document.getElementById("amount").value);
+    let editIndex = document.getElementById("editIndex").value;
+
+    if(editIndex === ""){
+        payments.push({name, month, amount});
+    } else {
+        payments[editIndex] = {name, month, amount};
+        document.getElementById("editIndex").value = "";
+    }
+
+    localStorage.setItem("payments", JSON.stringify(payments));
+    showPayments();
+
+    document.getElementById("name").value = "";
+    document.getElementById("amount").value = "";
+}
+
+function showPayments(){
+    let table = document.getElementById("tableData");
+    table.innerHTML = "";
+    let total = 0;
+
+    payments.forEach((p, index) => {
+        total += p.amount;
+        table.innerHTML += `
+        <tr>
+            <td>${p.name}</td>
+            <td>${p.month}</td>
+            <td>${p.amount}</td>
+            <td>
+                <button onclick="editPayment(${index})">Edit</button>
+                <button onclick="deletePayment(${index})">Delete</button>
+            </td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+function deletePayment(index){
+    if(confirm("Are you sure you want to delete this record?")){
+        payments.splice(index, 1);
+        localStorage.setItem("payments", JSON.stringify(payments));
+        showPayments();
+    }
+}
+
+// ✨ New: Delete All Function
+function deleteAll(){
+    if(payments.length === 0){
+        alert("No records to delete!");
+        return;
+    }
+    if(confirm("Are you sure you want to delete ALL records?")){
+        payments = [];
+        localStorage.removeItem("payments");
+        showPayments();
+    }
+}
+
+function editPayment(index){
+    document.getElementById("name").value = payments[index].name;
+    document.getElementById("month").value = payments[index].month;
+    document.getElementById("amount").value = payments[index].amount;
+    document.getElementById("editIndex").value = index;
+}
+
+function searchPayment(){
+    let filter = document.getElementById("search").value.toLowerCase();
+    let rows = document.querySelectorAll("#tableData tr");
+    rows.forEach(row => {
+        let name = row.children[0].innerText.toLowerCase();
+        row.style.display = name.includes(filter) ? "" : "none";
+    });
+}
+
+// Download as Excel/CSV
+function downloadExcel(){
+    if(payments.length === 0){
+        alert("No data to download!");
+        return;
+    }
+    let csv = "Name,Month,Amount\n";
+    payments.forEach(p => {
+        csv += `${p.name},${p.month},${p.amount}\n`;
+    });
+
+    let blob = new Blob([csv], {type: "text/csv"});
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "monthly_payments.csv";
+    a.click();
+}
+
+// Show saved payments on page load
+showPayments();
+</script>
+
+</body>
+</html>
